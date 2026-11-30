@@ -20,7 +20,7 @@ const includeHosts = [
 ];
 const includeMatches = ['*://*.youtube.com/*', '*://*.pornhub.com/*', '*://*.xvideos.com/*', '*://*.xhamster.com/*', '*://*.xnxx.com/*'];
 const rulesetsPath = 'chromium/rulesets';
-// Pinned upstream commit; move it only after vetting the new build. UBOL_REF builds another commit for that review.
+// Upstream ref; move it only after reviewing the new build. UBOL_REF builds another commit for that review.
 const upstream = JSON.parse(fs.readFileSync(new URL('./upstream.json', import.meta.url), 'utf8'));
 const uBOLRef = process.env.UBOL_REF ?? upstream.ref;
 const uBOLBaseURL = `https://raw.githubusercontent.com/${upstream.repo}/${uBOLRef}/${rulesetsPath}`;
