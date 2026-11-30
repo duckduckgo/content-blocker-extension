@@ -19,9 +19,11 @@ const includeHosts = [
     'xnxx.*',
 ];
 const includeMatches = ['*://*.youtube.com/*', '*://*.pornhub.com/*', '*://*.xvideos.com/*', '*://*.xhamster.com/*', '*://*.xnxx.com/*'];
-const uBOLRef = 'refs/heads/main';
 const rulesetsPath = 'chromium/rulesets';
-const uBOLBaseURL = `https://raw.githubusercontent.com/uBlockOrigin/uBOL-home/${uBOLRef}/${rulesetsPath}`;
+// Pinned upstream commit; move it only after vetting the new build. UBOL_REF builds another commit for that review.
+const upstream = JSON.parse(fs.readFileSync(new URL('./upstream.json', import.meta.url), 'utf8'));
+const uBOLRef = process.env.UBOL_REF ?? upstream.ref;
+const uBOLBaseURL = `https://raw.githubusercontent.com/${upstream.repo}/${uBOLRef}/${rulesetsPath}`;
 
 /** @type {Map<string, Promise<string>>} */
 const fetchCache = new Map();
