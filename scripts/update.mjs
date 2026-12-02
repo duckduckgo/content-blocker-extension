@@ -2,8 +2,11 @@ import fs from 'fs';
 import { mergeContentScripts } from './merge-content-scripts.mjs';
 import { pruneScriptlet } from './prune-scriptlet.mjs';
 
-const includeExperimentalScriptlets = false;
-const includeLists = ['ublock-filters', 'ublock-experimental'];
+const includeExperimentalScriptlets = true;
+// Scriptlets from all included lists are merged into a single file per world, named after the
+// first list, so that each scriptlet function is only included once.
+const outputName = 'ublock-filters';
+const includeLists = ['ublock-filters', ...(includeExperimentalScriptlets ? ['ublock-experimental'] : [])];
 const includeHosts = ['www.youtube.com', 'youtube.com', 'tv.youtube.com', 'm.youtube.com', 'music.youtube.com'];
 const includeMatches = ['*://*.youtube.com/*'];
 const uBOLRef = 'refs/heads/main';
@@ -39,37 +42,40 @@ function fetchRuleset(path) {
     const scriptletDetails = JSON.parse(await fetchRuleset('scriptlet-details.json'));
     console.log(` - Available filter lists: ${scriptletDetails.map((pair) => pair[0]).join(', ')}`);
     console.log(` - Selected filter lists: ${includeLists.join(', ')}`);
-    const contentScripts = [];
-    for (const [list, scriptlets] of scriptletDetails) {
-        if (!includeLists.includes(list)) {
-            continue;
-        }
 
+    // Group the included lists by world (MAIN / ISOLATED), in includeLists order.
+    /** @type {Map<string, string[]>} */
+    const listsByContext = new Map();
+    for (const list of includeLists) {
+        const scriptlets = scriptletDetails.find(([name]) => name === list)?.[1];
+        if (!scriptlets) {
+            throw new Error(`Filter list ${list} not found in scriptlet-details.json`);
+        }
         for (const context of Object.keys(scriptlets)) {
             if (scriptlets[context][0] !== '*' && scriptlets[context][0] !== 'www.youtube.com') {
                 console.warn(`Skipping scriptlet ${list} for context ${context}: only wildcard is supported`);
                 continue;
             }
-            const contextDir = context.toLowerCase();
-            const scriptletName = `${contextDir}/${list}.js`;
-            console.log(`[Fetch ${scriptletName}]`);
-            fs.mkdirSync(`src/rulesets/scripting/scriptlet/${contextDir}`, { recursive: true });
-            if (list !== 'ublock-experimental' || includeExperimentalScriptlets) {
-                const [begin, ruleset, end] = await Promise.all(
-                    ['scriptlet-begin', list, 'scriptlet-end'].map((name) => fetchRuleset(`scripting/scriptlet/${contextDir}/${name}.js`)),
-                );
-                fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, ruleset, end }, includeHosts));
-            } else {
-                fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
-            }
-            contentScripts.push({
-                matches: includeMatches,
-                js: [`scriptlets/${scriptletName}`],
-                all_frames: false,
-                run_at: 'document_start',
-                world: context,
-            });
+            listsByContext.set(context, [...(listsByContext.get(context) ?? []), list]);
         }
+    }
+
+    const contentScripts = [];
+    for (const [context, lists] of listsByContext) {
+        const contextDir = context.toLowerCase();
+        const scriptletName = `${contextDir}/${outputName}.js`;
+        console.log(`[Fetch ${scriptletName} from ${lists.join(', ')}]`);
+        const [begin, end, ...rulesets] = await Promise.all(
+            ['scriptlet-begin', 'scriptlet-end', ...lists].map((name) => fetchRuleset(`scripting/scriptlet/${contextDir}/${name}.js`)),
+        );
+        fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, rulesets, end }, includeHosts));
+        contentScripts.push({
+            matches: includeMatches,
+            js: [`scriptlets/${scriptletName}`],
+            all_frames: false,
+            run_at: 'document_start',
+            world: context,
+        });
     }
     const manifest = JSON.parse(fs.readFileSync(`src/manifest.json`, 'utf8'));
     manifest.content_scripts = mergeContentScripts(contentScripts, manifest.content_scripts);
