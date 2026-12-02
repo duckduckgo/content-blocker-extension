@@ -7,6 +7,9 @@ const includeExperimentalScriptlets = true;
 // first list, so that each scriptlet function is only included once.
 const outputName = 'ublock-filters';
 const includeLists = ['ublock-filters', ...(includeExperimentalScriptlets ? ['ublock-experimental'] : [])];
+// Scriptlet files kept as empty placeholders, so their paths stay valid for anything that loads
+// them by name.
+const placeholderNames = ['ublock-experimental'];
 const includeHosts = ['www.youtube.com', 'youtube.com', 'tv.youtube.com', 'm.youtube.com', 'music.youtube.com'];
 const includeMatches = ['*://*.youtube.com/*'];
 const uBOLRef = 'refs/heads/main';
@@ -61,6 +64,19 @@ function fetchRuleset(path) {
     }
 
     const contentScripts = [];
+    /**
+     * @param {string} scriptletName path relative to src/scriptlets
+     * @param {string} context world to inject the scriptlet into
+     */
+    const addContentScript = (scriptletName, context) => {
+        contentScripts.push({
+            matches: includeMatches,
+            js: [`scriptlets/${scriptletName}`],
+            all_frames: false,
+            run_at: 'document_start',
+            world: context,
+        });
+    };
     for (const [context, lists] of listsByContext) {
         const contextDir = context.toLowerCase();
         const scriptletName = `${contextDir}/${outputName}.js`;
@@ -69,13 +85,15 @@ function fetchRuleset(path) {
             ['scriptlet-begin', 'scriptlet-end', ...lists].map((name) => fetchRuleset(`scripting/scriptlet/${contextDir}/${name}.js`)),
         );
         fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, rulesets, end }, includeHosts));
-        contentScripts.push({
-            matches: includeMatches,
-            js: [`scriptlets/${scriptletName}`],
-            all_frames: false,
-            run_at: 'document_start',
-            world: context,
-        });
+        addContentScript(scriptletName, context);
+    }
+    for (const name of placeholderNames) {
+        for (const context of listsByContext.keys()) {
+            const scriptletName = `${context.toLowerCase()}/${name}.js`;
+            console.log(`[Write empty ${scriptletName}]`);
+            fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
+            addContentScript(scriptletName, context);
+        }
     }
     const manifest = JSON.parse(fs.readFileSync(`src/manifest.json`, 'utf8'));
     manifest.content_scripts = mergeContentScripts(contentScripts, manifest.content_scripts);

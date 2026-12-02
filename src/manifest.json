@@ -43,6 +43,20 @@
             "all_frames": false,
             "run_at": "document_start",
             "world": "ISOLATED"
+        },
+        {
+            "matches": ["*://*.youtube.com/*"],
+            "js": ["scriptlets/main/ublock-experimental.js"],
+            "all_frames": false,
+            "run_at": "document_start",
+            "world": "MAIN"
+        },
+        {
+            "matches": ["*://*.youtube.com/*"],
+            "js": ["scriptlets/isolated/ublock-experimental.js"],
+            "all_frames": false,
+            "run_at": "document_start",
+            "world": "ISOLATED"
         }
     ]
 }
