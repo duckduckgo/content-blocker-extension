@@ -1,13 +1,27 @@
 import fs from 'fs';
 import { mergeContentScripts } from './merge-content-scripts.mjs';
 import { pruneScriptlet } from './prune-scriptlet.mjs';
+import { readCustomScriptlets } from './custom-scriptlets.mjs';
 
 const includeExperimentalScriptlets = false;
 const includeLists = ['ublock-filters', 'ublock-experimental'];
-const includeHosts = ['www.youtube.com', 'youtube.com', 'tv.youtube.com', 'm.youtube.com', 'music.youtube.com'];
-const includeMatches = ['*://*.youtube.com/*'];
-const uBOLRef = 'refs/heads/main';
+const includeHosts = [
+    'www.youtube.com',
+    'youtube.com',
+    'tv.youtube.com',
+    'm.youtube.com',
+    'music.youtube.com',
+    'pornhub.com',
+    'pornhub.*',
+    'xvideos.com',
+    'xvideos.*',
+    'xhamster.com',
+    'xhamster.*',
+    'xnxx.*',
+];
+const includeMatches = ['*://*.youtube.com/*', '*://*.pornhub.com/*', '*://*.xvideos.com/*', '*://*.xhamster.com/*', '*://*.xnxx.com/*'];
 const rulesetsPath = 'chromium/rulesets';
+const uBOLRef = 'refs/heads/main';
 const uBOLBaseURL = `https://raw.githubusercontent.com/uBlockOrigin/uBOL-home/${uBOLRef}/${rulesetsPath}`;
 
 /** @type {Map<string, Promise<string>>} */
@@ -58,7 +72,8 @@ function fetchRuleset(path) {
                 const [begin, ruleset, end] = await Promise.all(
                     ['scriptlet-begin', list, 'scriptlet-end'].map((name) => fetchRuleset(`scripting/scriptlet/${contextDir}/${name}.js`)),
                 );
-                fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, ruleset, end }, includeHosts));
+                const custom = list === 'ublock-filters' ? readCustomScriptlets(`src/custom-scriptlets/${contextDir}`) : '';
+                fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, ruleset, end }, includeHosts) + custom);
             } else {
                 fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
             }
