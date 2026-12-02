@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "DuckDuckGo Content Blocker Extension",
-    "version": "2026.11.30",
+    "version": "2026.12.2",
     "minimum_chrome_version": "122.0",
     "browser_specific_settings": {
         "duckduckgo": {
@@ -14,7 +14,15 @@
         "https://*.youtube.com/",
         "https://youtube.com/",
         "https://youtube-nocookie.com/*",
-        "https://www.youtube-nocookie.com/*"
+        "https://www.youtube-nocookie.com/*",
+        "https://*.pornhub.com/*",
+        "https://pornhub.com/*",
+        "https://*.xvideos.com/*",
+        "https://xvideos.com/*",
+        "https://*.xhamster.com/*",
+        "https://xhamster.com/*",
+        "https://*.xnxx.com/*",
+        "https://xnxx.com/*"
     ],
     "background": {
         "service_worker": "background.js",
@@ -31,28 +39,28 @@
     },
     "content_scripts": [
         {
-            "matches": ["*://*.youtube.com/*"],
+            "matches": ["*://*.youtube.com/*", "*://*.pornhub.com/*", "*://*.xvideos.com/*", "*://*.xhamster.com/*", "*://*.xnxx.com/*"],
             "js": ["scriptlets/main/ublock-filters.js"],
             "all_frames": false,
             "run_at": "document_start",
             "world": "MAIN"
         },
         {
-            "matches": ["*://*.youtube.com/*"],
+            "matches": ["*://*.youtube.com/*", "*://*.pornhub.com/*", "*://*.xvideos.com/*", "*://*.xhamster.com/*", "*://*.xnxx.com/*"],
             "js": ["scriptlets/isolated/ublock-filters.js"],
             "all_frames": false,
             "run_at": "document_start",
             "world": "ISOLATED"
         },
         {
-            "matches": ["*://*.youtube.com/*"],
+            "matches": ["*://*.youtube.com/*", "*://*.pornhub.com/*", "*://*.xvideos.com/*", "*://*.xhamster.com/*", "*://*.xnxx.com/*"],
             "js": ["scriptlets/main/ublock-experimental.js"],
             "all_frames": false,
             "run_at": "document_start",
             "world": "MAIN"
         },
         {
-            "matches": ["*://*.youtube.com/*"],
+            "matches": ["*://*.youtube.com/*", "*://*.pornhub.com/*", "*://*.xvideos.com/*", "*://*.xhamster.com/*", "*://*.xnxx.com/*"],
             "js": ["scriptlets/isolated/ublock-experimental.js"],
             "all_frames": false,
             "run_at": "document_start",
