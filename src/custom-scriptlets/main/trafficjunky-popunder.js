@@ -15,7 +15,6 @@
     along with this program.  If not, see {http://www.gnu.org/licenses/}.
 */
 
-
 // TrafficJunky's popunder sets the opener tab's location to the ad after window.open() of the clicked link,
 // so no window.open defense sees the ad URL. Its setup reads this element and does nothing when it is missing.
 (() => {
