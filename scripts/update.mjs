@@ -17,9 +17,10 @@ const includeHosts = [
     'xvideos.*',
     'xhamster.com',
     'xhamster.*',
+    'xnxx.com',
     'xnxx.*',
 ];
-const includeMatches = ['*://*.youtube.com/*', '*://*.pornhub.com/*', '*://*.xvideos.com/*', '*://*.xhamster.com/*', '*://*.xnxx.com/*'];
+const includeMatches = ['*://*.youtube.com/*'];
 const rulesetsPath = 'chromium/rulesets';
 const uBOLRef = 'refs/heads/main';
 const uBOLBaseURL = `https://raw.githubusercontent.com/uBlockOrigin/uBOL-home/${uBOLRef}/${rulesetsPath}`;
