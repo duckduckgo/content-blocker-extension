@@ -1,0 +1,79 @@
+name: 'Release web scriptlets'
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - 'web-scriptlets/extension/manifest.json'
+    workflow_dispatch:
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        outputs:
+            release_created: ${{ steps.check-release.outputs.exists == 'false' }}
+            version: ${{ steps.version.outputs.version }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Package Apple extension
+              run: npm run package-web-scriptlets
+
+            - name: Read version from manifest
+              id: version
+              run: |
+                  VERSION=$(node -p "require('./web-scriptlets/extension/manifest.json').version")
+                  echo "version=$VERSION" >> $GITHUB_OUTPUT
+                  echo "Release version: $VERSION"
+
+            - name: Check if release already exists
+              id: check-release
+              run: |
+                  VERSION="${{ steps.version.outputs.version }}"
+                  if gh release view "web-scriptlets-v$VERSION" &>/dev/null; then
+                      echo "exists=true" >> $GITHUB_OUTPUT
+                      echo "Release web-scriptlets-v$VERSION already exists. Skipping release creation."
+                  else
+                      echo "exists=false" >> $GITHUB_OUTPUT
+                      echo "Release web-scriptlets-v$VERSION does not exist. Proceeding with release creation."
+                  fi
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Create GitHub Release
+              if: steps.check-release.outputs.exists == 'false'
+              run: |
+                  VERSION="${{ steps.version.outputs.version }}"
+                  gh release create "web-scriptlets-v$VERSION" \
+                      --title "Web scriptlets v$VERSION" \
+                      --notes "Web scriptlets v$VERSION" \
+                      "./dist/web-scriptlets-extension-apple-${VERSION}.zip"
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    publish-scriptlets:
+        needs: release
+        if: needs.release.outputs.release_created == 'true'
+        uses: ./.github/workflows/publish-scriptlets.yml
+        with:
+            release_tag: web-scriptlets-v${{ needs.release.outputs.version }}
+            source_dir: web-scriptlets/extension
+            files: web-scriptlets/extension/web-scriptlets/main/*.js
+            privacy_config_file: features/web-scriptlets.json
+            manifest_path: web-scriptlets/extension/manifest.json
+            config_pr_name: web scriptlets
+            config_pr_branch: update-web-scriptlets
+        secrets: inherit

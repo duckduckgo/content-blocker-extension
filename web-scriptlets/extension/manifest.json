@@ -1,0 +1,21 @@
+{
+    "manifest_version": 3,
+    "name": "DuckDuckGo Web Scriptlets",
+    "version": "2026.12.8",
+    "browser_specific_settings": {
+        "duckduckgo": {
+            "id": "com.duckduckgo.web-scriptlets",
+            "appleRequiresExtraction": true
+        }
+    },
+    "host_permissions": ["<all_urls>"],
+    "content_scripts": [
+        {
+            "matches": ["<all_urls>"],
+            "js": ["web-scriptlets/main/scriptlets.js"],
+            "all_frames": false,
+            "run_at": "document_start",
+            "world": "MAIN"
+        }
+    ]
+}

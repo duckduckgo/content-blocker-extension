@@ -1,3 +1,4 @@
 src/scriptlets
+web-scriptlets/extension/web-scriptlets
 scripts/fixtures
 dist/
