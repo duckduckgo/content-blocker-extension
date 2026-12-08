@@ -32,16 +32,16 @@ jobs:
             - name: Run update script
               run: npm run update
 
-            - name: Check for changes in src/scriptlets
+            - name: Check for changes in the scriptlet bundles
               id: check-changes
               run: |
-                  if git diff --quiet HEAD -- src/scriptlets/; then
+                  if git diff --quiet HEAD -- src/scriptlets/ src/android/; then
                     echo "changed=false" >> $GITHUB_OUTPUT
-                    echo "No changes detected in src/scriptlets directory"
+                    echo "No changes detected in src/scriptlets or src/android"
                   else
                     echo "changed=true" >> $GITHUB_OUTPUT
-                    echo "Changes detected in src/scriptlets directory"
-                    git diff --stat HEAD -- src/scriptlets/
+                    echo "Changes detected in src/scriptlets or src/android"
+                    git diff --stat HEAD -- src/scriptlets/ src/android/
                   fi
 
             - name: Stage changes in src/
