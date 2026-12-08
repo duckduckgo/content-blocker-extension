@@ -59,11 +59,25 @@ jobs:
                   SCRIPTLETS_METADATA_PATH: ${{ github.workspace }}/scriptlets-metadata.json
               run: npx --prefix ${{ github.workspace }} zx ../scripts/publish-scriptlets.mjs src/scriptlets/*/*.js src/rules/*.json
 
+            - name: Upload Android scriptlets to S3 and generate metadata
+              working-directory: release-tag
+              env:
+                  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+                  AWS_DEFAULT_REGION: us-east-1
+                  AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+                  SCRIPTLET_SIGNING_KEY_PATH: /tmp/scriptlet-signing-key.pem
+                  SCRIPTLETS_SOURCE_DIR: src/android
+                  SCRIPTLETS_METADATA_PATH: ${{ github.workspace }}/android-scriptlets-metadata.json
+              run: npx --prefix ${{ github.workspace }} zx ../scripts/publish-scriptlets.mjs src/android/scriptlets/*/*.js
+
             - name: Upload scriptlet metadata artifact
               uses: actions/upload-artifact@v4
               with:
                   name: scriptlets-metadata
-                  path: scriptlets-metadata.json
+                  path: |
+                      scriptlets-metadata.json
+                      android-scriptlets-metadata.json
                   if-no-files-found: error
 
             - name: Cleanup signing key
@@ -111,14 +125,30 @@ jobs:
             - name: Update scriptlets in ad-blocking-extension.json
               env:
                   SCRIPTLETS_METADATA_PATH: scriptlets-metadata/scriptlets-metadata.json
+                  ANDROID_SCRIPTLETS_METADATA_PATH: scriptlets-metadata/android-scriptlets-metadata.json
+                  ANDROID_SETTINGS_OUTPUT_PATH: android-settings.json
                   PRIVACY_CONFIG_FILE: privacy-configuration/features/ad-blocking-extension.json
                   EXTENSION_MANIFEST_PATH: release-tag/src/manifest.json
               run: npx zx ./scripts/update-scriptlets-config.mjs
 
-            - name: Lint privacy-configuration changes
+            - name: Update Android scriptlets in android-override.json
               run: |
                   cd privacy-configuration
                   npm ci
+                  # jsonc-parser comes from privacy-configuration. modify() adds settings on the first release and keeps comments.
+                  node --input-type=module -e "
+                  import { readFileSync, writeFileSync } from 'node:fs';
+                  import { applyEdits, modify } from 'jsonc-parser';
+                  const file = 'overrides/android-override.json';
+                  const text = readFileSync(file, 'utf8');
+                  const settings = JSON.parse(readFileSync('../android-settings.json', 'utf8'));
+                  const formattingOptions = { tabSize: 4, insertSpaces: true, eol: '\\n' };
+                  writeFileSync(file, applyEdits(text, modify(text, ['features', 'adBlockingExtension', 'settings'], settings, { formattingOptions })));
+                  "
+
+            - name: Lint privacy-configuration changes
+              run: |
+                  cd privacy-configuration
                   npm run lint-fix
 
             - name: Create config PR
@@ -128,6 +158,7 @@ jobs:
                   path: privacy-configuration/
                   add-paths: |
                       features/ad-blocking-extension.json
+                      overrides/android-override.json
                   commit-message: 'Update ad-blocking extension scriptlets for ${{ inputs.release_tag }}'
                   branch: 'update-ad-blocking-extension-scriptlets-${{ inputs.release_tag }}'
                   title: 'Update ad-blocking extension scriptlets for ${{ inputs.release_tag }}'

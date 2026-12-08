@@ -5,21 +5,9 @@ import { readCustomScriptlets } from './custom-scriptlets.mjs';
 
 const includeExperimentalScriptlets = false;
 const includeLists = ['ublock-filters', 'ublock-experimental'];
-const includeHosts = [
-    'www.youtube.com',
-    'youtube.com',
-    'tv.youtube.com',
-    'm.youtube.com',
-    'music.youtube.com',
-    'pornhub.com',
-    'pornhub.*',
-    'xvideos.com',
-    'xvideos.*',
-    'xhamster.com',
-    'xhamster.*',
-    'xnxx.com',
-    'xnxx.*',
-];
+const includeHosts = ['www.youtube.com', 'youtube.com', 'tv.youtube.com', 'm.youtube.com', 'music.youtube.com'];
+// iOS and macOS inject the shared bundle on every site, so these rules only go in the Android bundle.
+const androidOnlyHosts = ['pornhub.com', 'pornhub.*', 'xvideos.com', 'xvideos.*', 'xhamster.com', 'xhamster.*', 'xnxx.com', 'xnxx.*'];
 const includeMatches = ['*://*.youtube.com/*'];
 const rulesetsPath = 'chromium/rulesets';
 const uBOLRef = 'refs/heads/main';
@@ -73,8 +61,15 @@ function fetchRuleset(path) {
                 const [begin, ruleset, end] = await Promise.all(
                     ['scriptlet-begin', list, 'scriptlet-end'].map((name) => fetchRuleset(`scripting/scriptlet/${contextDir}/${name}.js`)),
                 );
-                const custom = list === 'ublock-filters' ? readCustomScriptlets(`src/custom-scriptlets/${contextDir}`) : '';
-                fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, ruleset, end }, includeHosts) + custom);
+                fs.writeFileSync(`src/scriptlets/${scriptletName}`, pruneScriptlet({ begin, ruleset, end }, includeHosts));
+                if (list === 'ublock-filters') {
+                    const custom = readCustomScriptlets(`src/custom-scriptlets/${contextDir}`);
+                    fs.mkdirSync(`src/android/scriptlets/${contextDir}`, { recursive: true });
+                    fs.writeFileSync(
+                        `src/android/scriptlets/${scriptletName}`,
+                        pruneScriptlet({ begin, ruleset, end }, [...includeHosts, ...androidOnlyHosts]) + custom,
+                    );
+                }
             } else {
                 fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
             }
