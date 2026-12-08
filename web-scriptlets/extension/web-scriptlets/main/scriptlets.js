@@ -28,6 +28,59 @@ function runRules(rules, scriptlets, hostname) {
 }
 
 const scriptlets = {
+    admiralStub: function admiralStub() {
+    const noop = () => {};
+    const state = { _loaded: new Proxy({}, { get: () => true }) };
+    const fired = {
+        'measure.detected': [{ adblocking: false, subscribed: false, whitelisted: false }],
+        'targeting.ready': [{}],
+    };
+    const api = {
+        cas(key, callback) {
+            callback(state[key], key in state);
+        },
+        get(key, callback) {
+            if (typeof callback === 'function') {
+                callback(state[key], key in state);
+            }
+        },
+        getOrSet(key, value, callback) {
+            if (typeof callback === 'function') {
+                callback(key in state ? state[key] : value, key in state);
+            }
+        },
+        after(event, callback) {
+            if (fired[event] && typeof callback === 'function') {
+                callback(...fired[event]);
+            }
+        },
+        once(event, callback) {
+            api.after(event, callback);
+        },
+        ready(callback) {
+            if (typeof callback === 'function') {
+                callback();
+            }
+        },
+        triggerEvent() {
+            return Promise.resolve([]);
+        },
+        flushUsed() {
+            return [];
+        },
+    };
+    const commands = new Proxy(api, { get: (target, name) => (name in target ? target[name] : noop) });
+    const stub = function (command, ...args) {
+        try {
+            return commands[command](...args);
+        } catch {
+            return undefined;
+        }
+    };
+    stub.loaded = true;
+    stub.a = commands;
+    Object.defineProperty(window, 'admiral', { get: () => stub, set: noop, configurable: false });
+},
 };
 
 if (typeof rules !== 'undefined' && window.top === window) {
