@@ -1,6 +1,7 @@
 import fs from 'fs';
 import { mergeContentScripts } from './merge-content-scripts.mjs';
 import { pruneScriptlet } from './prune-scriptlet.mjs';
+import { dateVersion, nextVersion } from './version.mjs';
 
 const includeExperimentalScriptlets = false;
 const includeLists = ['ublock-filters', 'ublock-experimental'];
@@ -73,12 +74,7 @@ function fetchRuleset(path) {
     }
     const manifest = JSON.parse(fs.readFileSync(`src/manifest.json`, 'utf8'));
     manifest.content_scripts = mergeContentScripts(contentScripts, manifest.content_scripts);
-    manifest.version = new Date()
-        .toISOString()
-        .slice(0, 10)
-        .split('-')
-        .map((v) => parseInt(v, 10))
-        .join('.');
+    manifest.version = nextVersion(manifest.version, dateVersion(new Date()));
     fs.writeFileSync(`src/manifest.json`, JSON.stringify(manifest, null, 4));
     console.log(`[Updated manifest.json with ${manifest.content_scripts.length} content scripts]`);
 })();
