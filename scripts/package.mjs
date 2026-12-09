@@ -1,4 +1,5 @@
 #!/usr/bin/env zx
+import { appleManifest } from './apple-extension.mjs';
 
 const { version } = await fs.readJson('./src/manifest.json');
 await $`mkdir -p dist`;
@@ -9,6 +10,7 @@ echo(`Packaged content-blocker-extension-${version}.zip`);
 cd('..');
 await $`rm -rf dist/apple-staging`;
 await $`cp -Rp src dist/apple-staging`;
+await fs.writeJson('dist/apple-staging/manifest.json', appleManifest(await fs.readJson('./src/manifest.json')), { spaces: 4 });
 cd('dist/apple-staging');
 await $`find scriptlets -type f -name '*.js' -exec sh -c ': > "$1"' _ {} \\;`;
 await $`zip -r ../content-blocker-extension-apple-${version}.zip .`;

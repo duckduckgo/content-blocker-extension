@@ -4,7 +4,7 @@ import globals from 'globals';
 export default [
     ...ddgConfig,
     {
-        ignores: ['src/scriptlets/**', 'scripts/fixtures/**'],
+        ignores: ['src/scriptlets/**/ublock-*.js', 'scripts/fixtures/**'],
     },
     {
         files: ['scripts/*.mjs'],
@@ -19,7 +19,13 @@ export default [
         },
     },
     {
-        files: ['src/content-scripts/**/*.js'],
+        files: ['src/*.js'],
+        languageOptions: {
+            globals: { ...globals.browser, ...globals.webextensions },
+        },
+    },
+    {
+        files: ['src/content-scripts/**/*.js', 'src/scriptlets/**/*.js'],
         languageOptions: {
             sourceType: 'script',
             globals: globals.browser,

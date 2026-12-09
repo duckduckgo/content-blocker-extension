@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "DuckDuckGo Content Blocker Extension",
-    "version": "2026.12.7",
+    "version": "2026.12.9",
     "minimum_chrome_version": "122.0",
     "browser_specific_settings": {
         "duckduckgo": {
@@ -9,13 +9,8 @@
             "appleRequiresExtraction": true
         }
     },
-    "permissions": ["scripting", "declarativeNetRequest"],
-    "host_permissions": [
-        "https://*.youtube.com/",
-        "https://youtube.com/",
-        "https://youtube-nocookie.com/*",
-        "https://www.youtube-nocookie.com/*"
-    ],
+    "permissions": ["scripting", "declarativeNetRequest", "storage"],
+    "host_permissions": ["<all_urls>"],
     "background": {
         "service_worker": "background.js",
         "type": "module"
@@ -24,39 +19,9 @@
         "rule_resources": [
             {
                 "id": "youtube",
-                "enabled": true,
+                "enabled": false,
                 "path": "rules/youtube.json"
             }
         ]
-    },
-    "content_scripts": [
-        {
-            "matches": ["*://*.youtube.com/*"],
-            "js": ["scriptlets/main/ublock-filters.js"],
-            "all_frames": false,
-            "run_at": "document_start",
-            "world": "MAIN"
-        },
-        {
-            "matches": ["*://*.youtube.com/*"],
-            "js": ["scriptlets/isolated/ublock-filters.js"],
-            "all_frames": false,
-            "run_at": "document_start",
-            "world": "ISOLATED"
-        },
-        {
-            "matches": ["*://*.youtube.com/*"],
-            "js": ["scriptlets/main/ublock-experimental.js"],
-            "all_frames": false,
-            "run_at": "document_start",
-            "world": "MAIN"
-        },
-        {
-            "matches": ["*://*.youtube.com/*"],
-            "js": ["scriptlets/isolated/ublock-experimental.js"],
-            "all_frames": false,
-            "run_at": "document_start",
-            "world": "ISOLATED"
-        }
-    ]
+    }
 }

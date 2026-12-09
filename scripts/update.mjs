@@ -64,17 +64,23 @@ function fetchRuleset(path) {
                 fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
             }
             contentScripts.push({
+                id: `${list}-${contextDir}`,
+                group: 'adBlocking',
                 matches: includeMatches,
                 js: [`scriptlets/${scriptletName}`],
-                all_frames: false,
-                run_at: 'document_start',
+                allFrames: false,
+                runAt: 'document_start',
                 world: context,
             });
         }
     }
+    const scripts = JSON.parse(fs.readFileSync(`src/content-scripts.json`, 'utf8'));
+    scripts.contentScripts = mergeContentScripts(contentScripts, scripts.contentScripts);
+    fs.writeFileSync(`src/content-scripts.json`, JSON.stringify(scripts, null, 4));
+    console.log(`[Updated content-scripts.json with ${scripts.contentScripts.length} content scripts]`);
+
     const manifest = JSON.parse(fs.readFileSync(`src/manifest.json`, 'utf8'));
-    manifest.content_scripts = mergeContentScripts(contentScripts, manifest.content_scripts);
     manifest.version = nextVersion(manifest.version, dateVersion(new Date()));
     fs.writeFileSync(`src/manifest.json`, JSON.stringify(manifest, null, 4));
-    console.log(`[Updated manifest.json with ${manifest.content_scripts.length} content scripts]`);
+    console.log(`[Updated manifest.json to ${manifest.version}]`);
 })();
