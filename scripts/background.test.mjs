@@ -13,16 +13,25 @@ let instance = 0;
 
 /**
  * Load a fresh copy of the background against a fake extension API.
- * @param {{ stored?: object }} [options]
+ * @param {{ stored?: object, nativeState?: object | Error }} [options]
  */
-async function loadBackground({ stored = {} } = {}) {
+async function loadBackground({ stored = {}, nativeState } = {}) {
     const storage = { ...stored };
-    const calls = { register: 0, unregister: 0 };
+    const calls = { register: 0, unregister: 0, native: [] };
     let registered = [];
     let enabledRulesets = [];
     const runtime = {
         getURL: (path) => `chrome-extension://test/${path}`,
     };
+    if (nativeState !== undefined) {
+        runtime.sendNativeMessage = async (appId, message) => {
+            calls.native.push({ appId, message });
+            if (nativeState instanceof Error) {
+                throw nativeState;
+            }
+            return { featureName: message.featureName, result: nativeState, id: message.id };
+        };
+    }
     globalThis.fetch = async (url) => {
         assert.equal(url, 'chrome-extension://test/extension-manifest.json');
         return { json: async () => structuredClone(manifest) };
@@ -113,4 +122,24 @@ test('an unchanged state does not re-register the scripts', async () => {
     const registrations = calls.register;
     await globalThis.setGroups({ adBlocking: true, allUsers: false });
     assert.equal(calls.register, registrations);
+});
+
+test('where the app answers native messages, its state wins over the stored one', async () => {
+    const { background, registeredIds, calls } = await loadBackground({
+        stored: { groups: { adBlocking: true, allUsers: false } },
+        nativeState: { adBlocking: false, allUsers: true },
+    });
+    await started(background);
+    assert.deepEqual(registeredIds(), allUsersIds);
+    assert.deepEqual(calls.native[0].message.featureName, 'adBlocking');
+    assert.deepEqual(calls.native[0].message.method, 'getState');
+});
+
+test('a failed native message keeps the stored state', async () => {
+    const { background, registeredIds } = await loadBackground({
+        stored: { groups: { adBlocking: false, allUsers: true } },
+        nativeState: new Error('no handler'),
+    });
+    await started(background);
+    assert.deepEqual(registeredIds(), allUsersIds);
 });

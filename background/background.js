@@ -1,5 +1,8 @@
 import { DEFAULT_GROUPS, contentScriptsFor, fromManifest, normaliseGroups, rulesetsFor } from './script-groups.js';
 
+/** Apple routes native messages by feature name, so the application id is only used in logs. */
+const NATIVE_APP_ID = 'com.duckduckgo.content-blocker-extension';
+
 let queue = Promise.resolve();
 
 /**
@@ -62,13 +65,38 @@ export function setGroups(groups) {
 }
 
 /**
+ * Apple answers with the app's state when the background starts. Other platforms have no native messaging here.
+ * @returns {Promise<unknown>} the state, or null
+ */
+async function askApp() {
+    if (typeof chrome.runtime.sendNativeMessage !== 'function') {
+        return null;
+    }
+    try {
+        const response = await chrome.runtime.sendNativeMessage(NATIVE_APP_ID, {
+            featureName: 'adBlocking',
+            method: 'getState',
+            id: crypto.randomUUID(),
+        });
+        return response?.result ?? null;
+    } catch (error) {
+        console.warn('Failed to get the ad blocking state from the app', error);
+        return null;
+    }
+}
+
+/**
  * Apply the last state the app sent, or the default, as the first queued task so a call from the app can't be
- * overtaken by it.
+ * overtaken by it. Then ask the app, where it can answer.
  */
 export function start() {
-    return enqueue(async () => {
+    const restored = enqueue(async () => {
         const { groups } = await chrome.storage.local.get('groups');
         return applyGroups(normaliseGroups(groups ?? DEFAULT_GROUPS));
+    });
+    return restored.then(async () => {
+        const fromApp = await askApp();
+        return fromApp ? setGroups(fromApp) : getState();
     });
 }
 

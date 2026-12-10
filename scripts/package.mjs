@@ -6,7 +6,7 @@ const { version } = manifest;
 await $`mkdir -p dist`;
 
 /**
- * Copy `src/` to a staging folder with the package's own manifest and the full one beside it.
+ * Copy `src/` to a staging folder with the package's own manifest, the full one beside it, and the background.
  * @param {string} staging
  * @param {object} packageManifest
  */
@@ -15,10 +15,10 @@ async function stage(staging, packageManifest) {
     await $`cp -Rp src ${staging}`;
     await fs.writeJson(`${staging}/manifest.json`, packageManifest, { spaces: 4 });
     await fs.writeJson(`${staging}/${EXTENSION_MANIFEST_NAME}`, manifest, { spaces: 4 });
+    await $`cp background/background.js background/script-groups.js ${staging}/`;
 }
 
 await stage('dist/crx-staging', crxManifest(manifest));
-await $`cp background/background.js background/script-groups.js dist/crx-staging/`;
 cd('dist/crx-staging');
 await $`zip -r ../content-blocker-extension-${version}.zip .`;
 cd('../..');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { EXTENSION_MANIFEST_NAME, appleManifest, crxManifest, manifestForGroups, publishedName } from './extension-manifests.mjs';
+import { EXTENSION_MANIFEST_NAME, appleManifest, crxManifest, publishedName } from './extension-manifests.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'));
 
@@ -16,7 +16,6 @@ const source = {
     ],
 };
 
-const files = (built) => (built.content_scripts ?? []).map((entry) => entry.js[0]);
 const rulesets = (built) => built.declarative_net_request.rule_resources;
 
 test('the crx has no static content scripts and every ruleset off, so the background switches them', () => {
@@ -26,29 +25,10 @@ test('the crx has no static content scripts and every ruleset off, so the backgr
     assert.equal(built.permissions, source.permissions);
 });
 
-test('a manifest for a state keeps the content scripts of groups that are on, without their group', () => {
-    const built = manifestForGroups(source, { adBlocking: false, allUsers: true });
-    assert.deepEqual(files(built), ['scriptlets/main/site-fix.js']);
-    assert.deepEqual(built.content_scripts[0], { matches: ['*://*.example.com/*'], js: ['scriptlets/main/site-fix.js'] });
-    assert.deepEqual(rulesets(built), [{ id: 'youtube', enabled: false, path: 'rules/youtube.json' }]);
-});
-
-test('a script or ruleset in an unknown group never runs', () => {
-    const built = manifestForGroups(source, { adBlocking: true, allUsers: true });
-    assert.deepEqual(files(built), ['scriptlets/main/ublock-filters.js', 'scriptlets/main/site-fix.js']);
-    const noGroup = { ...source, content_scripts: [{ matches: ['<all_urls>'], js: ['a.js'] }] };
-    assert.equal('content_scripts' in manifestForGroups(noGroup, { adBlocking: true, allUsers: true }), false);
-    const rulesetWithoutGroup = {
-        ...source,
-        declarative_net_request: { rule_resources: [{ id: 'other', enabled: true, path: 'x.json' }] },
-    };
-    assert.equal(rulesets(manifestForGroups(rulesetWithoutGroup, { adBlocking: true, allUsers: true }))[0].enabled, false);
-});
-
-test('the Apple package runs the ad blocking group, as apps released before groups expect', () => {
+test('the Apple package is the crx with the permission to ask the app for its state', () => {
     const built = appleManifest(source);
-    assert.deepEqual(files(built), ['scriptlets/main/ublock-filters.js']);
-    assert.deepEqual(rulesets(built), [{ id: 'youtube', enabled: true, path: 'rules/youtube.json' }]);
+    assert.deepEqual(built, { ...crxManifest(source), permissions: ['scripting', 'nativeMessaging'] });
+    assert.equal(crxManifest(manifest).permissions.includes('nativeMessaging'), false);
 });
 
 test('no package manifest built from the real one has a group left in it', () => {
