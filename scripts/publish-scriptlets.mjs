@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { $, argv } from 'zx';
+import { publishedName } from './extension-manifests.mjs';
 
 const signingKeyPath = process.env.SCRIPTLET_SIGNING_KEY_PATH;
 const metadataPath = process.env.SCRIPTLETS_METADATA_PATH || 'scriptlets-metadata.json';
@@ -88,7 +89,7 @@ const publishFiles = await resolvePublishFiles(argv._);
 const metadata = {};
 
 for (const file of publishFiles) {
-    const metadataKey = path.relative(sourceDirAbsolute, file).split(path.sep).join('/');
+    const metadataKey = publishedName(path.relative(sourceDirAbsolute, file).split(path.sep).join('/'));
     metadata[metadataKey] = await publishFile(file);
 }
 

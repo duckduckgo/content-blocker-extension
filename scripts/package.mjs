@@ -1,20 +1,36 @@
 #!/usr/bin/env zx
+import { EXTENSION_MANIFEST_NAME, appleManifest, crxManifest } from './extension-manifests.mjs';
 
-const { version } = await fs.readJson('./src/manifest.json');
+const manifest = await fs.readJson('./src/manifest.json');
+const { version } = manifest;
 await $`mkdir -p dist`;
-cd('src');
-await $`zip -r ../dist/content-blocker-extension-${version}.zip .`;
+
+/**
+ * Copy `src/` to a staging folder with the package's own manifest and the full one beside it.
+ * @param {string} staging
+ * @param {object} packageManifest
+ */
+async function stage(staging, packageManifest) {
+    await $`rm -rf ${staging}`;
+    await $`cp -Rp src ${staging}`;
+    await fs.writeJson(`${staging}/manifest.json`, packageManifest, { spaces: 4 });
+    await fs.writeJson(`${staging}/${EXTENSION_MANIFEST_NAME}`, manifest, { spaces: 4 });
+}
+
+await stage('dist/crx-staging', crxManifest(manifest));
+await $`cp background/background.js background/script-groups.js dist/crx-staging/`;
+cd('dist/crx-staging');
+await $`zip -r ../content-blocker-extension-${version}.zip .`;
+cd('../..');
+await $`rm -rf dist/crx-staging`;
 echo(`Packaged content-blocker-extension-${version}.zip`);
 
-cd('..');
-await $`rm -rf dist/apple-staging`;
-await $`cp -Rp src dist/apple-staging`;
+await stage('dist/apple-staging', appleManifest(manifest));
 cd('dist/apple-staging');
 await $`find scriptlets -type f -name '*.js' -exec sh -c ': > "$1"' _ {} \\;`;
 await $`zip -r ../content-blocker-extension-apple-${version}.zip .`;
-cd('..');
-await $`rm -rf apple-staging`;
-cd('..');
+cd('../..');
+await $`rm -rf dist/apple-staging`;
 echo(`Packaged content-blocker-extension-apple-${version}.zip`);
 
 const pathToPrivateKey = process.env.CRX_SIGNING_KEY;

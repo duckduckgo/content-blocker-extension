@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { isGeneratedContentScript, mergeContentScripts } from './merge-content-scripts.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = JSON.parse(readFileSync(join(repoRoot, 'src/manifest.json'), 'utf8'));
+const { content_scripts: contentScripts } = JSON.parse(readFileSync(join(repoRoot, 'src/manifest.json'), 'utf8'));
 
 const generatedEntry = (path, world) => ({
-    matches: ['<all_urls>'],
+    group: 'adBlocking',
+    matches: ['*://*.youtube.com/*'],
     js: [`scriptlets/${path}`],
-    all_frames: true,
-    match_origin_as_fallback: true,
+    all_frames: false,
     run_at: 'document_start',
     world,
 });
@@ -20,7 +20,12 @@ const generatedEntry = (path, world) => ({
 test('generated scriptlet entries are recognised by their js path', () => {
     assert.equal(isGeneratedContentScript(generatedEntry('main/ublock-filters.js', 'MAIN')), true);
     assert.equal(isGeneratedContentScript({ js: ['content-scripts/yt-sabr-fix.js'] }), false);
-    assert.equal(isGeneratedContentScript({ js: ['scriptlets/main/a.js', 'content-scripts/b.js'] }), false);
+    assert.equal(isGeneratedContentScript({ js: ['scriptlets/main/ublock-filters.js', 'content-scripts/b.js'] }), false);
+});
+
+test('our own scriptlets are not mistaken for generated ones', () => {
+    assert.equal(isGeneratedContentScript({ js: ['scriptlets/main/admiral-stub.js'] }), false);
+    assert.equal(isGeneratedContentScript({ js: ['scriptlets/main/ublock-filters.js', 'scriptlets/main/admiral-stub.js'] }), false);
 });
 
 test('an entry with no js files is preserved rather than dropped', () => {
@@ -33,7 +38,12 @@ test('regenerating replaces scriptlets and keeps first-party content scripts', (
     const existing = [
         generatedEntry('main/ublock-filters.js', 'MAIN'),
         generatedEntry('isolated/ublock-filters.js', 'ISOLATED'),
-        { matches: ['*://*.youtube.com/*'], js: ['content-scripts/yt-sabr-fix.js'], world: 'MAIN' },
+        {
+            group: 'allUsers',
+            matches: ['*://*.nbcsports.com/*'],
+            js: ['scriptlets/main/admiral-stub.js'],
+            world: 'MAIN',
+        },
     ];
     const generated = [generatedEntry('main/ublock-filters.js', 'MAIN')];
 
@@ -42,17 +52,17 @@ test('regenerating replaces scriptlets and keeps first-party content scripts', (
     assert.deepEqual(merged, [generated[0], existing[2]]);
 });
 
-test.skip('every first-party content script in the manifest survives an update', () => {
-    const firstParty = manifest.content_scripts.filter((entry) => !isGeneratedContentScript(entry));
+test('every first-party content script survives an update', () => {
+    const firstParty = contentScripts.filter((entry) => !isGeneratedContentScript(entry));
     assert.ok(firstParty.length > 0, 'expected at least one hand-maintained content script');
 
     // An update that finds no scriptlets at all is the worst case for the entries we maintain.
-    const merged = mergeContentScripts([], manifest.content_scripts);
+    const merged = mergeContentScripts([], contentScripts);
 
     assert.deepEqual(merged, firstParty);
     assert.ok(
-        firstParty.some((entry) => entry.js.includes('content-scripts/yt-sabr-fix.js')),
-        'yt-sabr-fix.js should be registered as a first-party content script',
+        firstParty.some((entry) => entry.js.includes('scriptlets/main/admiral-stub.js')),
+        'admiral-stub.js should be kept as a first-party content script',
     );
 });
 

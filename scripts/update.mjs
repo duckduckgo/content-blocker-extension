@@ -64,6 +64,7 @@ function fetchRuleset(path) {
                 fs.writeFileSync(`src/scriptlets/${scriptletName}`, '');
             }
             contentScripts.push({
+                group: 'adBlocking',
                 matches: includeMatches,
                 js: [`scriptlets/${scriptletName}`],
                 all_frames: false,
