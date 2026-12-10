@@ -57,7 +57,7 @@ jobs:
                   AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
                   SCRIPTLET_SIGNING_KEY_PATH: /tmp/scriptlet-signing-key.pem
                   SCRIPTLETS_METADATA_PATH: ${{ github.workspace }}/scriptlets-metadata.json
-              run: npx --prefix ${{ github.workspace }} zx ../scripts/publish-scriptlets.mjs src/scriptlets/*/*.js src/rules/*.json src/manifest.json
+              run: npx --prefix ${{ github.workspace }} zx ../scripts/publish-scriptlets.mjs src/scriptlets/*/*.js src/rules/*.json src/manifest.json background/*.js
 
             - name: Upload scriptlet metadata artifact
               uses: actions/upload-artifact@v4

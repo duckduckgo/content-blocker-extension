@@ -38,7 +38,18 @@ test('no package manifest built from the real one has a group left in it', () =>
 });
 
 test('the manifest is published under a name older apps do not load as their manifest', () => {
-    assert.equal(publishedName('manifest.json'), EXTENSION_MANIFEST_NAME);
+    assert.equal(publishedName('src/manifest.json'), EXTENSION_MANIFEST_NAME);
     assert.notEqual(EXTENSION_MANIFEST_NAME, 'manifest.json');
-    assert.equal(publishedName('scriptlets/main/admiral-stub.js'), 'scriptlets/main/admiral-stub.js');
+    assert.equal(publishedName('src/scriptlets/main/admiral-stub.js'), 'scriptlets/main/admiral-stub.js');
+});
+
+test('the background is published under its path in the package', () => {
+    assert.equal(publishedName('background/background.js'), 'background.js');
+    assert.equal(publishedName('background/script-groups.js'), 'script-groups.js');
+});
+
+test('nothing outside src/ and background/ is published', () => {
+    assert.equal(publishedName('scripts/update.mjs'), null);
+    assert.equal(publishedName('background/nested/file.js'), null);
+    assert.equal(publishedName('manifest.json'), null);
 });

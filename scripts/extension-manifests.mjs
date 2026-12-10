@@ -12,11 +12,21 @@
 export const EXTENSION_MANIFEST_NAME = 'extension-manifest.json';
 
 /**
- * @param {string} path a published file, relative to `src/`
- * @returns {string} the name it's published under
+ * Files are published from `src/`, and the background from `background/`, under their paths in the package. Apple apps
+ * write each published file into the extension folder, so a published background replaces the bundled one.
+ * @param {string} path a file to publish, relative to the repo root
+ * @returns {string | null} the name it's published under, or null for a file outside those folders
  */
 export function publishedName(path) {
-    return path === 'manifest.json' ? EXTENSION_MANIFEST_NAME : path;
+    const [folder, ...rest] = path.split('/');
+    const packagePath = rest.join('/');
+    if (folder === 'src') {
+        return packagePath === 'manifest.json' ? EXTENSION_MANIFEST_NAME : packagePath;
+    }
+    if (folder === 'background' && rest.length === 1) {
+        return packagePath;
+    }
+    return null;
 }
 
 /**

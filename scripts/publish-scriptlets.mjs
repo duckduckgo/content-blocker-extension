@@ -26,8 +26,14 @@ if (!s3Bucket) {
 }
 
 const cwd = process.cwd();
-const sourceDirAbsolute = path.resolve(cwd, 'src');
-const sourceDirPrefix = `${sourceDirAbsolute}${path.sep}`;
+
+/**
+ * @param {string} file an absolute path
+ * @returns {string | null} the name it's published under
+ */
+function metadataKeyFor(file) {
+    return publishedName(path.relative(cwd, file).split(path.sep).join('/'));
+}
 
 /**
  * @param {string[]} paths
@@ -49,8 +55,8 @@ async function resolvePublishFiles(paths) {
             throw new Error(`File not found: ${filePath}`);
         }
 
-        if (!absolutePath.startsWith(sourceDirPrefix)) {
-            throw new Error(`File must be under src/: ${filePath}`);
+        if (metadataKeyFor(absolutePath) === null) {
+            throw new Error(`File must be under src/ or directly in background/: ${filePath}`);
         }
 
         files.add(absolutePath);
@@ -89,7 +95,7 @@ const publishFiles = await resolvePublishFiles(argv._);
 const metadata = {};
 
 for (const file of publishFiles) {
-    const metadataKey = publishedName(path.relative(sourceDirAbsolute, file).split(path.sep).join('/'));
+    const metadataKey = metadataKeyFor(file);
     metadata[metadataKey] = await publishFile(file);
 }
 
