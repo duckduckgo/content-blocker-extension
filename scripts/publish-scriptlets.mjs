@@ -25,7 +25,9 @@ if (!s3Bucket) {
 }
 
 const cwd = process.cwd();
-const sourceDirAbsolute = path.resolve(cwd, 'src');
+// Metadata keys are paths relative to this folder, e.g. scriptlets/main/ublock-filters.js under src/.
+const sourceDir = process.env.SCRIPTLETS_SOURCE_DIR || 'src';
+const sourceDirAbsolute = path.resolve(cwd, sourceDir);
 const sourceDirPrefix = `${sourceDirAbsolute}${path.sep}`;
 
 /**
@@ -49,7 +51,7 @@ async function resolvePublishFiles(paths) {
         }
 
         if (!absolutePath.startsWith(sourceDirPrefix)) {
-            throw new Error(`File must be under src/: ${filePath}`);
+            throw new Error(`File must be under ${sourceDir}/: ${filePath}`);
         }
 
         files.add(absolutePath);

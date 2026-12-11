@@ -4,7 +4,7 @@ import globals from 'globals';
 export default [
     ...ddgConfig,
     {
-        ignores: ['src/scriptlets/**', 'scripts/fixtures/**'],
+        ignores: ['src/scriptlets/**', 'scripts/fixtures/**', 'web-scriptlets/extension/web-scriptlets/**'],
     },
     {
         files: ['scripts/*.mjs'],
@@ -16,6 +16,12 @@ export default [
                 echo: 'readonly',
                 fs: 'readonly',
             },
+        },
+    },
+    {
+        files: ['web-scriptlets/scriptlets/**/*.mjs'],
+        languageOptions: {
+            globals: globals.browser,
         },
     },
     {

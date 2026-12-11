@@ -7,6 +7,8 @@
     "scripts": {
         "update": "node ./scripts/update.mjs && npm run lint-fix",
         "package": "zx ./scripts/package.mjs",
+        "build-web-scriptlets": "node ./scripts/build-web-scriptlets.mjs && prettier --write web-scriptlets/extension/manifest.json",
+        "package-web-scriptlets": "zx ./scripts/package-web-scriptlets.mjs",
         "status-digest": "zx ./scripts/status-digest.mjs",
         "test": "node --test scripts/**/*.test.mjs",
         "lint": "eslint . && prettier . --check",
