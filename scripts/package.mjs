@@ -9,6 +9,15 @@ echo(`Packaged content-blocker-extension-${version}.zip`);
 cd('..');
 await $`rm -rf dist/apple-staging`;
 await $`cp -Rp src dist/apple-staging`;
+// The Apple apps grant the extension access only to the sites it should run on, so the scripts must match any site.
+const appleManifest = await fs.readJson('dist/apple-staging/manifest.json');
+appleManifest.content_scripts = appleManifest.content_scripts.map((script) => ({
+    ...script,
+    matches: ['<all_urls>'],
+    all_frames: true,
+    match_origin_as_fallback: true,
+}));
+await fs.writeJson('dist/apple-staging/manifest.json', appleManifest, { spaces: 4 });
 cd('dist/apple-staging');
 await $`find scriptlets -type f -name '*.js' -exec sh -c ': > "$1"' _ {} \\;`;
 await $`zip -r ../content-blocker-extension-apple-${version}.zip .`;
