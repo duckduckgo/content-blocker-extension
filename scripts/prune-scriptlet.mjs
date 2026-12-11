@@ -88,8 +88,8 @@ function stripHeader(source) {
  * stay valid.
  * @param {string} scriptlet ruleset scriptlet contents
  * @param {string[]} includeHosts list of hosts whose scriptlets should be kept
- * @returns {{ source: string, functionIndices: Set<number> }} pruned scriptlet, and the indices
- *   into scriptletGlobals.functionRefs it uses
+ * @returns {{ source: string, functionIndices: Set<number>, hostCount: number }} pruned scriptlet,
+ *   the indices into scriptletGlobals.functionRefs it uses, and the number of hostnames kept
  */
 function pruneRuleset(scriptlet, includeHosts) {
     const scriptletHostnames = readArray(scriptlet, 'const scriptletHostnames');
@@ -126,7 +126,7 @@ function pruneRuleset(scriptlet, includeHosts) {
         throw new Error('Could not find $hasRegexes$ in scriptlet');
     }
     source = source.replace(hasRegexes, 'const $hasRegexes$ = false;');
-    return { source, functionIndices };
+    return { source, functionIndices, hostCount: newScriptletHostnames.length };
 }
 
 /**
@@ -134,10 +134,10 @@ function pruneRuleset(scriptlet, includeHosts) {
  * functionIndices, and any functions or classes they depend on.
  * @param {string} begin scriptlet-begin.js contents
  * @param {Set<number>} functionIndices indices into scriptletGlobals.functionRefs to keep
- * @param {string} ruleset pruned ruleset scriptlet that will run with this framework
+ * @param {string[]} rulesets pruned ruleset scriptlets that will run with this framework
  * @returns {string} pruned framework contents
  */
-function pruneFramework(begin, functionIndices, ruleset) {
+function pruneFramework(begin, functionIndices, rulesets) {
     const sections = begin.split(sectionSeparator);
     if (sections.length !== 5) {
         throw new Error(`Unexpected scriptlet-begin.js format: ${sections.length} sections`);
@@ -153,10 +153,10 @@ function pruneFramework(begin, functionIndices, ruleset) {
     const starts = [...declarations.matchAll(/^(?:function|class) ([\w$]+)\b/gm)];
     const sources = new Map(starts.map((m, i) => [m[1], declarations.slice(m.index, starts[i + 1]?.index).trimEnd()]));
 
-    // Keep declarations reachable from the functionRefs and the ruleset.
+    // Keep declarations reachable from the functionRefs and the rulesets.
     const patterns = new Map([...sources.keys()].map((name) => [name, new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$])`)]));
     const kept = new Set();
-    const pending = [newRefs, ruleset];
+    const pending = [newRefs, ...rulesets];
     while (pending.length > 0) {
         const code = pending.pop();
         for (const [name, pattern] of patterns) {
@@ -175,26 +175,37 @@ function pruneFramework(begin, functionIndices, ruleset) {
 }
 
 /**
- * Build a self-contained, pruned scriptlet for a ruleset. uBOL splits scriptlets into a shared
- * framework (scriptlet-begin.js) which declares the scriptlet functions, ruleset files which select
- * which scriptlets to run for a hostname, and scriptlet-end.js which cleans up. We combine these
- * into a single file, pruned to only include hosts in includeHosts.
- * @param {{ begin: string, ruleset: string, end: string }} scriptlets contents of each uBOL file
+ * Build a self-contained, pruned scriptlet for one or more rulesets. uBOL splits scriptlets into a
+ * shared framework (scriptlet-begin.js) which declares the scriptlet functions, ruleset files which
+ * select which scriptlets to run for a hostname, and scriptlet-end.js which cleans up. We combine
+ * these into a single file, pruned to only include hosts in includeHosts.
+ *
+ * Rulesets from the same uBOL build share one framework (functionRefs is common to all rulesets for
+ * a given world), so several rulesets can be merged into one file with a single copy of each
+ * scriptlet function. Each ruleset keeps its own local scope, and so its own execute block.
+ * @param {{ begin: string, rulesets: string[], end: string }} scriptlets contents of each uBOL file
  * @param {string[]} includeHosts list of hosts whose scriptlets should be kept
  * @returns {string} pruned scriptlet contents
  */
-export function pruneScriptlet({ begin, ruleset, end }, includeHosts) {
-    const ids = new Set([begin, ruleset, end].map(secretId));
+export function pruneScriptlet({ begin, rulesets, end }, includeHosts) {
+    if (rulesets.length === 0) {
+        throw new Error('At least one ruleset is required');
+    }
+    const ids = new Set([begin, ...rulesets, end].map(secretId));
     if (ids.size !== 1) {
         throw new Error(`Scriptlet files are from different uBOL builds: ${[...ids].join(', ')}`);
     }
 
-    const { source: newRuleset, functionIndices } = pruneRuleset(ruleset, includeHosts);
-    const newBegin = pruneFramework(begin, functionIndices, newRuleset);
+    // Drop rulesets with nothing to run for includeHosts, but always keep the first so the output
+    // is still a complete scriptlet.
+    const pruned = rulesets.map((ruleset) => pruneRuleset(ruleset, includeHosts)).filter((p, i) => i === 0 || p.hostCount > 0);
+    const functionIndices = new Set(pruned.flatMap((p) => [...p.functionIndices]));
+    const newRulesets = pruned.map((p) => p.source);
+    const newBegin = pruneFramework(begin, functionIndices, newRulesets);
 
     // Update copyright header
     const header = newBegin.replace('\n', '\n    Copyright (C) 2026 Duck Duck Go, Inc.\n    Modified from the original source:\n');
-    const output = [header, stripHeader(newRuleset), stripHeader(end)].join('\n');
+    const output = [header, ...newRulesets.map(stripHeader), stripHeader(end)].join('\n');
     // Fail the update rather than ship a scriptlet that does not parse.
     // eslint-disable-next-line no-new
     new vm.Script(output);
