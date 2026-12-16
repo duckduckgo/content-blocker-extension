@@ -22,9 +22,7 @@ test('shared entries go to the feature file and Android entries override them in
         SCRIPTLETS_METADATA_PATH: file('metadata.json', {
             'scriptlets/main/ublock-filters.js': entry('shared-main'),
             'rules/youtube.json': entry('rules'),
-        }),
-        ANDROID_SCRIPTLETS_METADATA_PATH: file('android-metadata.json', {
-            'scriptlets/main/ublock-filters.js': entry('android-main'),
+            'android/scriptlets/main/ublock-filters.js': entry('android-main'),
         }),
         ANDROID_SETTINGS_OUTPUT_PATH: join(dir, 'android-settings.json'),
         PRIVACY_CONFIG_FILE: file('ad-blocking-extension.json', {

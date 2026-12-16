@@ -25,8 +25,7 @@ if (!s3Bucket) {
 }
 
 const cwd = process.cwd();
-// Metadata keys are relative to this folder, so the Android bundle in src/android gets the same keys.
-const sourceDirAbsolute = path.resolve(cwd, process.env.SCRIPTLETS_SOURCE_DIR || 'src');
+const sourceDirAbsolute = path.resolve(cwd, 'src');
 const sourceDirPrefix = `${sourceDirAbsolute}${path.sep}`;
 
 /**
@@ -50,7 +49,7 @@ async function resolvePublishFiles(paths) {
         }
 
         if (!absolutePath.startsWith(sourceDirPrefix)) {
-            throw new Error(`File must be under ${path.relative(cwd, sourceDirAbsolute)}/: ${filePath}`);
+            throw new Error(`File must be under src/: ${filePath}`);
         }
 
         files.add(absolutePath);

@@ -2,12 +2,11 @@ import fs from 'fs';
 import { mergeContentScripts } from './merge-content-scripts.mjs';
 import { pruneScriptlet } from './prune-scriptlet.mjs';
 import { readCustomScriptlets } from './custom-scriptlets.mjs';
+import { androidOnlyHosts } from './android-only-hosts.mjs';
 
 const includeExperimentalScriptlets = false;
 const includeLists = ['ublock-filters', 'ublock-experimental'];
 const includeHosts = ['www.youtube.com', 'youtube.com', 'tv.youtube.com', 'm.youtube.com', 'music.youtube.com'];
-// iOS and macOS inject the shared bundle on every site, so these rules only go in the Android bundle.
-const androidOnlyHosts = ['pornhub.com', 'pornhub.*', 'xvideos.com', 'xvideos.*', 'xhamster.com', 'xhamster.*', 'xnxx.com', 'xnxx.*'];
 const includeMatches = ['*://*.youtube.com/*'];
 const rulesetsPath = 'chromium/rulesets';
 const uBOLRef = 'refs/heads/main';
