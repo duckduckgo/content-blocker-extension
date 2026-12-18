@@ -10,5 +10,392 @@
             "requestDomains": ["youtube.com"],
             "resourceTypes": ["xmlhttprequest"]
         }
+    },
+    {
+        "id": 20001,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "/CxRobotSdkJs.js",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20002,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||agents.cloud.google.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20003,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||alhena.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20004,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||api.coinmarketcap.com/chatbot/",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20005,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||askmiso.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20006,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||asus-brand-assistant.asus.com/brand-assistant.js",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20007,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||azurefd.net/cdns/copilot_v3.min.js",
+            "isUrlFilterCaseSensitive": false,
+            "resourceTypes": ["script"],
+            "initiatorDomains": ["nus.edu.sg"]
+        }
+    },
+    {
+        "id": 20008,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||booosted.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20009,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||callnowbutton.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20010,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||cdn.gist.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20011,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||cdn.spiffy.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20012,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||cdn.whoop.com/v0/chat/chat.js",
+            "isUrlFilterCaseSensitive": false,
+            "initiatorDomains": ["support.whoop.com"]
+        }
+    },
+    {
+        "id": 20013,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||chat.cdn-plain.com^",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20014,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||chat.g4media.org^",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20015,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||dappier.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20016,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||embed.chatnode.ai^",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20017,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||embed.vaile.ai/chat-widget-magic.iife.js",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20018,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||engagelab.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20019,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||gotolstoy.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20020,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||klipy.atlassian.net/csm/widget/",
+            "isUrlFilterCaseSensitive": false,
+            "initiatorDomains": ["klipy.com"]
+        }
+    },
+    {
+        "id": 20021,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||mfgpt.milanofinanza.it/widget/widget.js",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20022,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||mydrivers.com//V2/pc/AISummaryHandler.ashx?",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20023,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||octaneai.com^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20024,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||sdk.whtvr.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20025,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||srv.divee.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20026,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||urbandictionary.ai^",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20027,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||w.replied.chat^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20028,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||widget.brambles.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20029,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||widget.indexfox.ai^",
+            "isUrlFilterCaseSensitive": false
+        }
+    },
+    {
+        "id": 20030,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||widget.kapa.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20031,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||widget.prod.equally.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20032,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||widget.sitegpt.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "resourceTypes": ["sub_frame"],
+            "domainType": "thirdParty"
+        }
+    },
+    {
+        "id": 20033,
+        "priority": 1,
+        "action": {
+            "type": "block"
+        },
+        "condition": {
+            "urlFilter": "||wnstn.ai^",
+            "isUrlFilterCaseSensitive": false,
+            "domainType": "thirdParty"
+        }
     }
 ]
