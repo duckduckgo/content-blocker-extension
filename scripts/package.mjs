@@ -3,14 +3,14 @@
 const { version } = await fs.readJson('./src/manifest.json');
 await $`mkdir -p dist`;
 cd('src');
-await $`zip -r ../dist/content-blocker-extension-${version}.zip . -x 'custom-scriptlets/*'`;
+await $`zip -r ../dist/content-blocker-extension-${version}.zip . -x 'custom-scriptlets/*' 'android/*'`;
 echo(`Packaged content-blocker-extension-${version}.zip`);
 
 cd('..');
 await $`rm -rf dist/apple-staging`;
 await $`cp -Rp src dist/apple-staging`;
 cd('dist/apple-staging');
-await $`rm -rf custom-scriptlets`;
+await $`rm -rf custom-scriptlets android`;
 await $`find scriptlets -type f -name '*.js' -exec sh -c ': > "$1"' _ {} \\;`;
 await $`zip -r ../content-blocker-extension-apple-${version}.zip .`;
 cd('..');

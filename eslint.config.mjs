@@ -4,7 +4,7 @@ import globals from 'globals';
 export default [
     ...ddgConfig,
     {
-        ignores: ['src/scriptlets/**', 'scripts/fixtures/**'],
+        ignores: ['src/scriptlets/**', 'src/android/**', 'scripts/fixtures/**'],
     },
     {
         files: ['scripts/*.mjs'],
