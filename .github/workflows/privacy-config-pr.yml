@@ -33,17 +33,17 @@ jobs:
               with:
                   node-version: '24.20.0'
 
-            - name: Update extension URL in windows-override.json
+            - name: Update extension URL in the Windows adBlockV2Extension override
               run: |
                   cd privacy-configuration
                   npm ci
                   jq -n --arg url "$EXTENSION_URL" '$url' | \
-                    node scripts/set-jsonc-path.mjs overrides/windows-override.json features.adBlockV2Extension.settings.extensionUrl \
-                    > overrides/windows-override.json.tmp
-                  mv overrides/windows-override.json.tmp overrides/windows-override.json
+                    node scripts/set-jsonc-path.mjs "$OVERRIDE_FILE" settings.extensionUrl > "$OVERRIDE_FILE.tmp"
+                  mv "$OVERRIDE_FILE.tmp" "$OVERRIDE_FILE"
                   npm run lint-fix
               env:
                   EXTENSION_URL: https://staticcdn.duckduckgo.com/extensions/content-blocker/content-blocker-extension-${{ inputs.extension_version }}.crx
+                  OVERRIDE_FILE: overrides/windows/ad-block-v2-extension.jsonc
 
             - name: Create config PR
               id: create-pr
@@ -51,7 +51,7 @@ jobs:
               with:
                   path: privacy-configuration/
                   add-paths: |
-                      overrides/windows-override.json
+                      overrides/windows/ad-block-v2-extension.jsonc
                   commit-message: 'Update content-blocker extension to ${{ inputs.extension_version }}'
                   branch: 'update-content-blocker-extension-${{ inputs.extension_version }}'
                   title: 'Update content-blocker extension to ${{ inputs.extension_version }}'
