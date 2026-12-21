@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const metadataPath = process.env.SCRIPTLETS_METADATA_PATH;
 const privacyConfigDir = process.env.PRIVACY_CONFIG_DIR;
-const privacyConfigFile = process.env.PRIVACY_CONFIG_FILE;
+const privacyConfigFile = 'features/ad-blocking-extension.jsonc';
 const manifestFile = process.env.EXTENSION_MANIFEST_PATH ?? 'src/manifest.json';
 
 if (!metadataPath) {
@@ -16,13 +16,8 @@ if (!privacyConfigDir) {
     throw new Error('PRIVACY_CONFIG_DIR is required');
 }
 
-if (!privacyConfigFile) {
-    throw new Error('PRIVACY_CONFIG_FILE is required');
-}
-
 const metadataAbsolutePath = path.resolve(metadataPath);
-const privacyConfigAbsolutePath = path.resolve(privacyConfigFile);
-const setJsoncPathScript = path.resolve(privacyConfigDir, 'scripts/set-jsonc-path.mjs');
+const privacyConfigAbsolutePath = path.resolve(privacyConfigDir, privacyConfigFile);
 const manifestAbsolutePath = path.resolve(manifestFile);
 
 if (!(await fs.pathExists(metadataAbsolutePath))) {
@@ -49,13 +44,11 @@ if (typeof extensionVersion !== 'string' || extensionVersion.length === 0) {
     throw new Error(`Missing or invalid version in ${manifestAbsolutePath}`);
 }
 
-if (!(await fs.pathExists(setJsoncPathScript))) {
-    throw new Error(`set-jsonc-path.mjs not found at ${setJsoncPathScript}`);
-}
-
-// Use privacy-configuration's own JSONC helper (and its jsonc-parser install) so
-// comments outside the edited values survive.
-const { parseJsonc, setJsoncAtPath } = await import(pathToFileURL(setJsoncPathScript).href);
+// Edit with privacy-configuration's own JSONC helpers (and its jsonc-parser
+// install) so comments outside the edited values survive.
+const importPrivacyConfigScript = (script) => import(pathToFileURL(path.resolve(privacyConfigDir, 'scripts', script)).href);
+const { parseJsonc } = await importPrivacyConfigScript('set-jsonc-path.mjs');
+const { editJsonc } = await importPrivacyConfigScript('config-files.mjs');
 
 let privacyConfigText = await fs.readFile(privacyConfigAbsolutePath, 'utf8');
 const privacyConfig = parseJsonc(privacyConfigText, privacyConfigAbsolutePath);
@@ -64,8 +57,8 @@ const scriptlets = {
     ...scriptletsMetadata,
 };
 
-privacyConfigText = setJsoncAtPath(privacyConfigText, 'settings.version', JSON.stringify(extensionVersion));
-privacyConfigText = setJsoncAtPath(privacyConfigText, 'settings.scriptlets', JSON.stringify(scriptlets));
+privacyConfigText = editJsonc(privacyConfigText, ['settings', 'version'], extensionVersion);
+privacyConfigText = editJsonc(privacyConfigText, ['settings', 'scriptlets'], scriptlets);
 
 await fs.writeFile(privacyConfigAbsolutePath, privacyConfigText);
 echo(`Updated ${privacyConfigFile}: settings.version=${extensionVersion}, ${scriptletKeys.length} entries`);

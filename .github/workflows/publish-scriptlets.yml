@@ -116,14 +116,12 @@ jobs:
               env:
                   SCRIPTLETS_METADATA_PATH: scriptlets-metadata/scriptlets-metadata.json
                   PRIVACY_CONFIG_DIR: privacy-configuration
-                  PRIVACY_CONFIG_FILE: privacy-configuration/features/ad-blocking-extension.jsonc
                   EXTENSION_MANIFEST_PATH: release-tag/src/manifest.json
               run: npx zx ./scripts/update-scriptlets-config.mjs
 
             - name: Lint privacy-configuration changes
-              run: |
-                  cd privacy-configuration
-                  npm run lint-fix
+              run: npm run lint-fix
+              working-directory: privacy-configuration
 
             - name: Create config PR
               id: create-pr
