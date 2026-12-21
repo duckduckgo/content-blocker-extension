@@ -108,9 +108,14 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
+            - name: Install privacy-configuration dependencies
+              run: npm ci
+              working-directory: privacy-configuration
+
             - name: Update scriptlets in ad-blocking-extension.jsonc
               env:
                   SCRIPTLETS_METADATA_PATH: scriptlets-metadata/scriptlets-metadata.json
+                  PRIVACY_CONFIG_DIR: privacy-configuration
                   PRIVACY_CONFIG_FILE: privacy-configuration/features/ad-blocking-extension.jsonc
                   EXTENSION_MANIFEST_PATH: release-tag/src/manifest.json
               run: npx zx ./scripts/update-scriptlets-config.mjs
@@ -118,7 +123,6 @@ jobs:
             - name: Lint privacy-configuration changes
               run: |
                   cd privacy-configuration
-                  npm ci
                   npm run lint-fix
 
             - name: Create config PR

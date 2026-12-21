@@ -1,13 +1,19 @@
 #!/usr/bin/env zx
 
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const metadataPath = process.env.SCRIPTLETS_METADATA_PATH;
+const privacyConfigDir = process.env.PRIVACY_CONFIG_DIR;
 const privacyConfigFile = process.env.PRIVACY_CONFIG_FILE;
 const manifestFile = process.env.EXTENSION_MANIFEST_PATH ?? 'src/manifest.json';
 
 if (!metadataPath) {
     throw new Error('SCRIPTLETS_METADATA_PATH is required');
+}
+
+if (!privacyConfigDir) {
+    throw new Error('PRIVACY_CONFIG_DIR is required');
 }
 
 if (!privacyConfigFile) {
@@ -16,6 +22,7 @@ if (!privacyConfigFile) {
 
 const metadataAbsolutePath = path.resolve(metadataPath);
 const privacyConfigAbsolutePath = path.resolve(privacyConfigFile);
+const setJsoncPathScript = path.resolve(privacyConfigDir, 'scripts/set-jsonc-path.mjs');
 const manifestAbsolutePath = path.resolve(manifestFile);
 
 if (!(await fs.pathExists(metadataAbsolutePath))) {
@@ -42,13 +49,23 @@ if (typeof extensionVersion !== 'string' || extensionVersion.length === 0) {
     throw new Error(`Missing or invalid version in ${manifestAbsolutePath}`);
 }
 
-const privacyConfig = await fs.readJson(privacyConfigAbsolutePath);
-privacyConfig.settings ??= {};
-privacyConfig.settings.version = extensionVersion;
-privacyConfig.settings.scriptlets = {
-    ...(privacyConfig.settings.scriptlets ?? {}),
+if (!(await fs.pathExists(setJsoncPathScript))) {
+    throw new Error(`set-jsonc-path.mjs not found at ${setJsoncPathScript}`);
+}
+
+// Use privacy-configuration's own JSONC helper (and its jsonc-parser install) so
+// comments outside the edited values survive.
+const { parseJsonc, setJsoncAtPath } = await import(pathToFileURL(setJsoncPathScript).href);
+
+let privacyConfigText = await fs.readFile(privacyConfigAbsolutePath, 'utf8');
+const privacyConfig = parseJsonc(privacyConfigText, privacyConfigAbsolutePath);
+const scriptlets = {
+    ...(privacyConfig.settings?.scriptlets ?? {}),
     ...scriptletsMetadata,
 };
 
-await fs.writeJson(privacyConfigAbsolutePath, privacyConfig, { spaces: 1 });
+privacyConfigText = setJsoncAtPath(privacyConfigText, 'settings.version', JSON.stringify(extensionVersion));
+privacyConfigText = setJsoncAtPath(privacyConfigText, 'settings.scriptlets', JSON.stringify(scriptlets));
+
+await fs.writeFile(privacyConfigAbsolutePath, privacyConfigText);
 echo(`Updated ${privacyConfigFile}: settings.version=${extensionVersion}, ${scriptletKeys.length} entries`);
